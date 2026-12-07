@@ -143,7 +143,7 @@ const T={
   tAdded:(a,v,h)=>`Added ${a} cm³ → V = ${v} cm³, h = ${h} cm`,
   hPour:"Add water", pour:"Start pouring", pause:"Pause time", resume:"Resume time", empty:"Empty", speed:"Speed",
   hView:"Viewing angle", vIso:"Bird's Eye View", vFront:"Front", vTop:"Top", vRight:"Right", reset:"Back to start position",
-  auto:"Auto-rotate", hide:"Hide container and prism (water only)", labels:"Show dimensions",
+  auto:"Auto-rotate", hide:"Hide the prism", labels:"Show dimensions",
   hState:"Current state", kV:"Water poured V", kH:"Water depth h", kCap:"Container capacity", kSpill:"Water spilled",
   sEmpty:"Empty", sStill:"Water (still)", sPour:"Pouring…", sPause:"Time paused", sOver:"Overflowing!", sFull:"Full",
   tFull:"The container is already full", tOver:"The water is overflowing!", tAuto:"Water overflowed — pouring stopped. 7200 cm³ inside.",
@@ -155,7 +155,7 @@ const T={
   tAdded:(a,v,h)=>`已加入 ${a} cm³ → V = ${v} cm³，h = ${h} cm`,
   hPour:"加水", pour:"開始加水", pause:"時間暫停", resume:"時間繼續", empty:"清空", speed:"速度",
   hView:"觀察角度", vIso:"鳥瞰圖", vFront:"前視圖", vTop:"俯視圖", vRight:"右視圖", reset:"回到初始位置",
-  auto:"自動旋轉", hide:"隱藏容器與柱體（只看水）", labels:"顯示尺寸",
+  auto:"自動旋轉", hide:"隱藏中央柱體", labels:"顯示尺寸",
   hState:"目前狀態", kV:"已倒入水量 V", kH:"水深 h", kCap:"容器可裝水量", kSpill:"溢出水量",
   sEmpty:"空容器", sStill:"水（靜止）", sPour:"加水中…", sPause:"時間暫停", sOver:"水滿出來了！", sFull:"已滿",
   tFull:"容器已經滿了", tOver:"水滿出來了！", tAuto:"水已滿出，自動停止加水。容器內 7200 cm³",
@@ -305,7 +305,7 @@ btnPause.onclick=()=>{ if(!pouring&&!paused) return; paused=!paused;
   if(paused) toast(tr('tPause')(Math.round(V),hOf(V).toFixed(2)),'okay'); refreshUI(); };
 btnEmpty.onclick=()=>{ pouring=false; paused=false; target=null; V=0; spilled=0; overflowed=false; for(let i=0;i<NP;i++)pPos[i*3+1]=-999; refreshUI(); };
 $('rate').oninput=e=>$('rateVal').textContent=e.target.value;
-$('hideBox').onchange=e=>{ boxGroup.visible=!e.target.checked; };
+$('hideBox').onchange=e=>{ cub.visible=cubEdges.visible=!e.target.checked; };
 $('labels').onchange=e=>{ labelGroup.visible=e.target.checked; };
 $('lnEn').onclick=()=>{lang='en';applyLang();};
 $('lnZh').onclick=()=>{lang='zh';applyLang();};
