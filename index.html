@@ -34,7 +34,7 @@ html[lang="zh-Hant"] h1{font-family:"Noto Serif TC","Songti TC",serif;font-weigh
 .stage{position:sticky;top:12px;height:min(78vh,760px);min-height:360px;border-radius:14px;overflow:hidden;background:var(--stage);border:1px solid var(--line);touch-action:none}
 .stage canvas{display:block;width:100%;height:100%;cursor:grab}
 .stage canvas:active{cursor:grabbing}
-.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:4px 10px;border-radius:99px;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:4px 10px;border-radius:99px;pointer-events:none}
 .paused-tag{position:absolute;right:12px;top:12px;font-size:13px;font-weight:700;color:#fff;background:var(--pause);padding:4px 12px;border-radius:99px;pointer-events:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;background:var(--warn);color:#fff;font-weight:700;padding:6px 16px;border-radius:99px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .toast.okay{background:var(--accent);color:var(--accent-ink)}
@@ -58,7 +58,9 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 button.pause{background:var(--pause);color:#fff;border-color:var(--pause);font-weight:700}
 button.on{outline:2px solid var(--accent);outline-offset:1px}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.views button{padding:10px 8px}
+.views{position:absolute;left:10px;bottom:10px;grid-template-columns:repeat(2,48px);gap:4px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--surface) 85%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.views button{min-height:38px;padding:2px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.1}
+.views .vcube{width:24px;height:25px}
 .views button.bird{border:2px dashed var(--muted)}
 label{font-size:14px;display:flex;align-items:center;gap:8px}
 input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
@@ -88,6 +90,12 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none
     <div class="toast" id="toast" hidden></div>
     <div class="paused-tag" id="pausedTag" hidden data-i18n="pausedTag"></div>
     <div class="hint" data-i18n="hint"></div>
+    <div class="views">
+      <button data-view="top" data-i18n="vTop"></button>
+      <button data-view="iso" class="on bird" id="btnIso"><svg class="vcube" viewBox="0 0 30 31" aria-hidden="true"><path d="M2 9H22V29H2Z M2 9L8 4H28L22 9 M22 29L28 24V4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button data-view="front" data-i18n="vFront"></button>
+      <button data-view="right" data-i18n="vRight"></button>
+    </div>
   </div>
 
   <div class="panel">
@@ -114,15 +122,6 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none
     </section>
     <section>
       <h2 data-i18n="hView"></h2>
-      <div class="views">
-        <button data-view="top" data-i18n="vTop"></button>
-        <button data-view="iso" class="on bird" data-i18n="vIso"></button>
-        <button data-view="front" data-i18n="vFront"></button>
-        <button data-view="right" data-i18n="vRight"></button>
-      </div>
-      <div class="row">
-        <button id="btnReset" data-i18n="reset"></button>
-      </div>
       <label for="auto"><input type="checkbox" id="auto"> <span data-i18n="auto"></span></label>
       <label for="hideBox"><input type="checkbox" id="hideBox"> <span data-i18n="hide"></span></label>
       <label for="labels"><input type="checkbox" id="labels" checked> <span data-i18n="labels"></span></label>
@@ -142,7 +141,7 @@ const T={
   amt:"Amount to add", add:"Add", tBadAmt:"Enter an amount greater than 0",
   tAdded:(a,v,h)=>`Added ${a} cm³ → V = ${v} cm³, h = ${h} cm`,
   hPour:"Add water", pour:"Start pouring", pause:"Pause time", resume:"Resume time", empty:"Empty", speed:"Speed",
-  hView:"Viewing angle", vIso:"Bird's Eye View", vFront:"Front", vTop:"Top", vRight:"Right", reset:"Back to start position",
+  hView:"Viewing angle", vIso:"Bird's Eye View", vFront:"Front", vTop:"Top", vRight:"Right", reset:"(Reset)",
   auto:"Auto-rotate", hide:"Hide the prism", labels:"Show dimensions",
   hState:"Current state", kV:"Water poured V", kH:"Water depth h", kCap:"Container capacity", kSpill:"Water spilled",
   sEmpty:"Empty", sStill:"Water (still)", sPour:"Pouring…", sPause:"Time paused", sOver:"Overflowing!", sFull:"Full",
@@ -154,7 +153,7 @@ const T={
   amt:"加水量", add:"加入", tBadAmt:"請輸入大於 0 的水量",
   tAdded:(a,v,h)=>`已加入 ${a} cm³ → V = ${v} cm³，h = ${h} cm`,
   hPour:"加水", pour:"開始加水", pause:"時間暫停", resume:"時間繼續", empty:"清空", speed:"速度",
-  hView:"觀察角度", vIso:"鳥瞰圖", vFront:"前視圖", vTop:"俯視圖", vRight:"右視圖", reset:"回到初始位置",
+  hView:"觀察角度", vIso:"鳥瞰圖", vFront:"前視", vTop:"俯視", vRight:"右視", reset:"(重設)",
   auto:"自動旋轉", hide:"隱藏中央柱體", labels:"顯示尺寸",
   hState:"目前狀態", kV:"已倒入水量 V", kH:"水深 h", kCap:"容器可裝水量", kSpill:"溢出水量",
   sEmpty:"空容器", sStill:"水（靜止）", sPour:"加水中…", sPause:"時間暫停", sOver:"水滿出來了！", sFull:"已滿",
@@ -166,6 +165,7 @@ const tr=k=>T[lang][k];
 function applyLang(){
   document.documentElement.lang=lang==='en'?'en':'zh-Hant';
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+  { const t=tr('vIso')+' '+tr('reset'); $('btnIso').title=t; $('btnIso').setAttribute('aria-label',t); }
   document.getElementById('cv').setAttribute('aria-label',tr('aria'));
   document.getElementById('lnEn').setAttribute('aria-pressed',lang==='en');
   document.getElementById('lnZh').setAttribute('aria-pressed',lang==='zh');
@@ -334,8 +334,7 @@ obj.quaternion.copy(VIEWS.iso());
 let slerpFrom=null, slerpTo=null, slerpT=1, velX=0, velY=0, dragging=false;
 function goTo(q){ slerpFrom=obj.quaternion.clone(); slerpTo=q; slerpT=0; velX=velY=0; }
 function markView(name){document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===name));}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ markView(b.dataset.view); goTo(VIEWS[b.dataset.view]()); });
-$('btnReset').onclick=()=>{ $('auto').checked=false; camDist=CAM0; markView('iso'); goTo(VIEWS.iso()); };
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ if(b.dataset.view==='iso'){ $('auto').checked=false; camDist=CAM0; } markView(b.dataset.view); goTo(VIEWS[b.dataset.view]()); });
 
 function rotateBy(dx,dy){ obj.quaternion.premultiply(qAxis(AY,dx)).premultiply(qAxis(AX,dy)); obj.quaternion.normalize(); }
 const ptrs=new Map(); let lastPinch=0;
